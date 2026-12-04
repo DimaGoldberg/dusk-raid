@@ -1,0 +1,49 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scenes/game/game.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/game/terrain_streamer.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/game/glider.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/game/camera_rig.tscn" id="4"]
+[ext_resource type="Script" path="res://scenes/game/orb_field.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/results.tscn" id="7"]
+[ext_resource type="Script" path="res://scenes/game/atmosphere.gd" id="8"]
+[ext_resource type="Script" path="res://scenes/game/hazard_field.gd" id="9"]
+
+[node name="Game" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Atmosphere" type="Node3D" parent="."]
+script = ExtResource("8")
+
+[node name="TerrainStreamer" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="OrbField" type="Node3D" parent="."]
+script = ExtResource("5")
+
+[node name="HazardField" type="Node3D" parent="."]
+script = ExtResource("9")
+
+[node name="Glider" parent="." instance=ExtResource("3")]
+
+[node name="CameraRig" parent="." instance=ExtResource("4")]
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="Hud" parent="Overlay" instance=ExtResource("6")]
+
+[node name="Prompt" type="Label" parent="Overlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 40
+text = "Tap to launch
+Hold to dive, release to climb"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Results" parent="Overlay" instance=ExtResource("7")]
+visible = false

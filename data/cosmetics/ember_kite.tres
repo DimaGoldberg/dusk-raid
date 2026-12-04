@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CosmeticDef" format=3 uid="uid://ccuax77r84rgk"]
+
+[ext_resource type="Script" uid="uid://br15kijn2pgct" path="res://data/cosmetic_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ember_kite"
+display_name = "Viper"
+price = 150
+color = Color(0.3, 0.75, 1, 1)
+shape = 1

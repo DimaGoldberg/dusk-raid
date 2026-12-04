@@ -1,0 +1,24 @@
+newmtl wheels
+Kd 0.008 0.008 0.008
+Ke 0.000 0.000 0.000
+
+newmtl body
+Kd 0.002 0.087 0.011
+Ke 0.000 0.000 0.000
+
+newmtl metal_barrel
+Kd 0.088 0.124 0.090
+Ke 0.000 0.000 0.000
+
+newmtl Default
+Kd 0.600 0.600 0.600
+Ke 0.000 0.000 0.000
+
+newmtl glass
+Kd 0.295 0.739 0.800
+Ke 0.000 0.000 0.000
+
+newmtl Material
+Kd 0.800 0.740 0.473
+Ke 0.000 0.000 0.000
+

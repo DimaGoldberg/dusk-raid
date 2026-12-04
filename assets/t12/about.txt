@@ -1,0 +1,45 @@
+T-12:
+Experimental medium soviet tank. Was made in a single exemplar.
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+Year: 
+Development                 - 1927 
+Production                  - 1930 
+
+Mass                        - 14.7 T
+Engine power                - 180 HP.
+Engine type                 - 8 cyl. aviation engine M-6
+Max speed (asphalt road)    - 26 KM/H
+Max distance (asphalt road) - 80 KM.
+
+Weapon:
+Gun:
+Caliber                     - 45-MM
+Ammo                        - 98x
+
+Machine gun:
+Count                       - 3x
+Caliber                     - 7,62 MM
+Type                        - DT (Degtyarev)
+Fire rate                   - 600 shoot/min
+Ammo type                   - Disc ammo 
+Ammo capacity               - 63x
+
+Crew                        - 4
+
+Dimensions:
+Length                      - 6282 MM
+Width                       - 2810 MM
+Heigth                      - 2950 MM
+Clearance                   - 500 MM
+
+Armor:
+Body front                  - 22 MM
+Body hull                   - 12 MM
+Tower front                 - 22 MM
+Tower side                  - 12 MM
+
+
+
+
+Source: 
+wikipedia

@@ -1,0 +1,474 @@
+<title>Driftlight Feel Prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<style>
+/* Layout: one full-bleed play field; light bar and counters float on top, results sit centred, tuning sheet slides up from the bottom. */
+:root {
+  color-scheme: dark;
+  --sky: #544566;
+  --sky-low: #6b4f66;
+  --ground-top: #5c6b4d;
+  --ground-face: #212429;
+  --glider: #ffd173;
+  --orb: #9ef2ff;
+  --ink: #f4ecdf;
+  --ink-soft: #c9bdd1;
+  --sheet: #2b2436;
+  --sheet-line: #45395a;
+  --veil: rgba(20, 15, 31, .58);
+  --bar-back: rgba(26, 20, 36, .6);
+  --flash: #fff2cc;
+  --font: "Outfit", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+html, body { height: 100%; }
+body {
+  background: var(--sky);
+  color: var(--ink);
+  font-family: var(--font);
+  overflow: hidden;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#stage { position: relative; height: 100%; overflow: hidden; }
+#field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#flash { position: absolute; inset: 0; background: var(--flash); opacity: 0; pointer-events: none; }
+
+#hud { position: absolute; top: 12px; left: 16px; right: 16px; display: grid; gap: 8px; pointer-events: none; }
+#hud-top { display: flex; align-items: center; gap: 12px; }
+#light { flex: 1; min-width: 0; height: 12px; border-radius: 6px; background: var(--bar-back); overflow: hidden; }
+#light-fill { height: 100%; width: 100%; border-radius: 6px; background: var(--glider); }
+#counters {
+  display: flex; justify-content: space-between; gap: 12px;
+  font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 6px rgba(20, 14, 30, .55);
+}
+#counters small { font-size: .75rem; font-weight: 400; color: var(--ink-soft); letter-spacing: .08em; text-transform: uppercase; margin-left: 4px; }
+
+button {
+  font: 600 .9rem var(--font); color: var(--ink);
+  background: var(--sheet); border: 1px solid var(--sheet-line);
+  border-radius: 999px; padding: 8px 16px; min-height: 40px;
+}
+button:focus-visible, #sheet input:focus-visible { outline: 2px solid var(--glider); outline-offset: 2px; }
+#tune-toggle { pointer-events: auto; }
+
+#prompt, #results {
+  position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%);
+  text-align: center; pointer-events: none;
+  text-shadow: 0 1px 8px rgba(20, 14, 30, .6);
+}
+#prompt h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 600; text-wrap: balance; }
+#prompt p, #results p { margin: 0; font-size: 1.05rem; color: var(--ink-soft); }
+#veil { position: absolute; inset: 0; background: var(--veil); pointer-events: none; }
+#results { display: grid; gap: 8px; justify-items: center; }
+#results h2 { margin: 0; font-size: 1.2rem; font-weight: 400; color: var(--ink-soft); }
+#results-distance { font-size: clamp(3rem, 12vw, 5rem); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+#continue { pointer-events: auto; margin-block: 14px 4px; padding: 14px 28px; font-size: 1.05rem; border-color: var(--glider); }
+
+#sheet {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  max-height: 62%; overflow-y: auto;
+  background: var(--sheet); border-top: 1px solid var(--sheet-line);
+  padding-block: 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  padding-inline: 16px;
+}
+#sheet header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+#sheet h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+#sheet header p { margin: 2px 0 0; font-size: .8rem; color: var(--ink-soft); }
+#sheet button { background: transparent; white-space: nowrap; }
+#rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 28px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 3.4em; align-items: center; gap: 2px 10px; }
+.row label { font-size: .85rem; color: var(--ink-soft); min-width: 0; }
+.row output { font-size: .9rem; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.row output.changed { color: var(--glider); }
+.row input { grid-column: 1 / -1; width: 100%; accent-color: var(--glider); height: 28px; margin: 0; }
+</style>
+
+<div id="stage">
+  <canvas id="field" aria-label="Glider play field. Hold to dive, release to climb."></canvas>
+  <div id="flash"></div>
+  <div id="veil" hidden></div>
+  <div id="hud">
+    <div id="hud-top">
+      <div id="light" role="img" aria-label="Light remaining"><div id="light-fill"></div></div>
+      <button id="tune-toggle" type="button" aria-expanded="false" aria-controls="sheet">Tune</button>
+    </div>
+    <div id="counters">
+      <span><span id="dist">0</span><small>m</small></span>
+      <span><span id="orbs">0</span><small>orbs</small></span>
+      <span><span id="best">0</span><small>best</small></span>
+    </div>
+  </div>
+  <div id="prompt">
+    <h1>Tap to launch</h1>
+    <p>Hold to dive, release to climb</p>
+  </div>
+  <div id="results" hidden>
+    <h2 id="results-title">Crashed</h2>
+    <div id="results-distance">0 m</div>
+    <p id="results-orbs">0 orbs collected</p>
+    <p id="results-best">Best run: 0 m</p>
+    <button id="continue" type="button">Continue once</button>
+    <p>Tap anywhere to play again</p>
+  </div>
+  <section id="sheet" hidden>
+    <header>
+      <div>
+        <h2>Glider tuning</h2>
+        <p>Changes apply straight away. Values that differ from the project are highlighted.</p>
+      </div>
+      <button id="reset" type="button">Reset to project values</button>
+    </header>
+    <div id="rows"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  // Same names and values as res://data/glider_tuning.tres.
+  const PROJECT = {
+    gravity: 12, vertical_drag: 2,
+    dive_accel: 20, dive_speed_gain: 18, dive_lift_factor: 0.15,
+    lift_per_speed: 1, glide_drag: 0.15, climb_cost: 0.4,
+    min_forward_speed: 7, max_forward_speed: 32,
+    swoop_max_clearance: 6, swoop_min_speed: 18, swoop_min_slope: 0.2, swoop_window: 0.35,
+    swoop_boost: 8, swoop_lift: 4, swoop_overspeed_decay: 4, swoop_cooldown: 1,
+    light_drain_per_second: 0.04, light_drain_growth_per_km: 0.015, orb_light: 0.06, continue_light: 0.6,
+  };
+  const SLIDERS = [
+    ["dive_speed_gain", "Dive speed gain", 8, 30, 0.5],
+    ["dive_accel", "Dive pull-down", 5, 40, 1],
+    ["lift_per_speed", "Lift per speed", 0.6, 1.6, 0.05],
+    ["climb_cost", "Climb cost", 0, 1, 0.05],
+    ["glide_drag", "Glide drag", 0, 0.5, 0.01],
+    ["gravity", "Gravity", 4, 24, 0.5],
+    ["vertical_drag", "Vertical drag", 1, 4, 0.1],
+    ["min_forward_speed", "Minimum speed", 4, 12, 0.5],
+    ["max_forward_speed", "Maximum speed", 20, 50, 1],
+    ["swoop_boost", "Swoop boost", 0, 20, 0.5],
+    ["swoop_max_clearance", "Swoop height above ground", 2, 15, 0.5],
+    ["swoop_min_speed", "Swoop minimum speed", 8, 30, 1],
+    ["swoop_window", "Swoop release window (s)", 0.1, 1, 0.05],
+    ["light_drain_per_second", "Light drain per second", 0, 0.12, 0.005],
+    ["light_drain_growth_per_km", "Extra drain per km", 0, 0.06, 0.005],
+    ["orb_light", "Light per orb", 0, 0.2, 0.01],
+  ];
+  const LAUNCH = { x: 14, y: 3 }, RADIUS = 0.5, ROT_SMOOTH = 10, MAX_STEP = 1 / 60;
+  const START = { x: -3, y: 1.2 };
+  // Terrain, as in terrain_profile.gd.
+  const CLIFF_DROP = 26, CLIFF_WIDTH = 10, RAMP = 80, AMPLITUDE = 14, MEAN_SLOPE = 0.14, FREQ = 0.006;
+  // Orbs, as in orb_layout.gd and orb_field.gd.
+  const CELL = 70, FIRST_CELL = 1, SPACING = 5, EMPTY_CHANCE = 0.15, MIN_CLEAR = 2, COLLECT = 2.2;
+  // Run flow, as in game.gd.
+  const REVIVE_CLEARANCE = 14, REVIVE_LOOKAHEAD = 60, RESULTS_DELAY_MS = 350;
+  // Camera, as in camera_rig.gd.
+  const CAM = { base: 100, max: 180, v0: 10, v1: 32, lead: 0.28, drop: 0.1, ySmooth: 5, zoomSmooth: 1.5, fov: 30 };
+
+  const store = {
+    get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} },
+  };
+  const tuning = Object.assign({}, PROJECT, store.get("driftlight.tuning", {}));
+  let best = store.get("driftlight.best", 0);
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("field"), ctx = canvas.getContext("2d");
+  const css = getComputedStyle(document.documentElement);
+  const color = (name) => css.getPropertyValue(name).trim();
+  const COLORS = { sky: color("--sky"), skyLow: color("--sky-low"), top: color("--ground-top"), face: color("--ground-face"), glider: color("--glider"), orb: color("--orb") };
+
+  // ---- terrain ----
+  let seed = 1;
+  const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function mix(i) {
+    let h = Math.imul(i ^ seed, 0x9E3779B1); h ^= h >>> 15; h = Math.imul(h, 0x85EBCA6B); h ^= h >>> 13;
+    return h >>> 0;
+  }
+  const gradient1 = (i) => (mix(i) / 4294967295) * 2 - 1;
+  function noise1(x) {
+    const i = Math.floor(x), f = x - i, u = f * f * f * (f * (f * 6 - 15) + 10);
+    return gradient1(i) * f * (1 - u) + gradient1(i + 1) * (f - 1) * u;
+  }
+  function hills(x) {
+    let sum = 0, amp = 1, freq = FREQ;
+    for (let o = 0; o < 3; o++) { sum += amp * noise1(x * freq + o * 31.7); amp *= 0.5; freq *= 2; }
+    return (sum / 1.75) * 2;
+  }
+  function height(x) {
+    if (x <= 0) return 0;
+    return AMPLITUDE * hills(x) * smoothstep(0, RAMP, x) - CLIFF_DROP * smoothstep(0, CLIFF_WIDTH, x) - MEAN_SLOPE * x;
+  }
+  const slope = (x) => height(x + 0.5) - height(x - 0.5);
+
+  // ---- orbs ----
+  const cells = new Map();
+  function orbsInCell(cell) {
+    if (cell < FIRST_CELL) return [];
+    let state = mix(cell * 7919 + 13) || 1;
+    const rand = () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
+    if (rand() < EMPTY_CHANCE) return [];
+    const count = 4 + Math.floor(rand() * 3);
+    const startX = cell * CELL + rand() * (CELL - (count - 1) * SPACING);
+    const base = 5 + rand() * 9, arch = -3 + rand() * 8;
+    const orbs = [];
+    for (let i = 0; i < count; i++) {
+      const x = startX + i * SPACING;
+      orbs.push({ x, y: height(x) + Math.max(base + arch * Math.sin(Math.PI * i / (count - 1)), MIN_CLEAR) });
+    }
+    return orbs;
+  }
+  function updateOrbs() {
+    const center = Math.floor(glider.x / CELL);
+    for (const cell of [...cells.keys()]) if (cell < center - 1 || cell > center + 4) cells.delete(cell);
+    for (let cell = center - 1; cell <= center + 4; cell++) if (!cells.has(cell)) cells.set(cell, orbsInCell(cell));
+    for (const orbs of cells.values()) {
+      for (let i = orbs.length - 1; i >= 0; i--) {
+        if (Math.hypot(orbs[i].x - glider.x, orbs[i].y - glider.y) <= COLLECT) {
+          orbs.splice(i, 1);
+          orbCount++;
+          glider.light = Math.min(glider.light + tuning.orb_light, 1);
+        }
+      }
+    }
+  }
+
+  // ---- glider, as in glider.gd ----
+  const glider = { x: 0, y: 0, vx: 0, vy: 0, angle: 0, flying: false, light: 1, wasHolding: false, swoopTimer: 0, swoopCooldown: 0, overspeed: 0, pop: 0 };
+  let phase = "ready", distance = 0, holding = false, orbCount = 0, canContinue = true, endedAt = 0;
+
+  function updateSwoop(dt) {
+    const t = tuning;
+    glider.overspeed = Math.max(glider.overspeed - t.swoop_overspeed_decay * dt, 0);
+    glider.swoopCooldown = Math.max(glider.swoopCooldown - dt, 0);
+    const inZone = glider.vx >= t.swoop_min_speed
+      && glider.y - RADIUS - height(glider.x) <= t.swoop_max_clearance
+      && slope(glider.x) <= -t.swoop_min_slope;
+    glider.swoopTimer = holding && inZone ? t.swoop_window : Math.max(glider.swoopTimer - dt, 0);
+    if (glider.wasHolding && !holding && glider.swoopTimer > 0 && glider.swoopCooldown <= 0) {
+      glider.swoopTimer = 0;
+      glider.swoopCooldown = t.swoop_cooldown;
+      glider.vx += t.swoop_boost;
+      glider.vy = Math.max(glider.vy, 0) + t.swoop_lift;
+      glider.overspeed = Math.max(glider.vx - t.max_forward_speed, 0);
+      swoopFlash();
+    }
+    glider.wasHolding = holding;
+  }
+  function step(dt) {
+    const t = tuning;
+    updateSwoop(dt);
+    let ax = 0, ay = -t.gravity;
+    if (holding) {
+      ay -= t.dive_accel;
+      ay += t.lift_per_speed * t.dive_lift_factor * glider.vx;
+      const speed = Math.hypot(glider.vx, glider.vy);
+      if (speed > 0) ax += t.dive_speed_gain * Math.max(-glider.vy, 0) / speed;
+    } else {
+      ay += t.lift_per_speed * glider.vx;
+      ax -= t.glide_drag * (glider.vx - t.min_forward_speed);
+      ax -= t.climb_cost * Math.max(glider.vy, 0);
+    }
+    ay -= t.vertical_drag * glider.vy;
+    glider.vx = Math.min(t.max_forward_speed + glider.overspeed, Math.max(t.min_forward_speed, glider.vx + ax * dt));
+    glider.vy += ay * dt;
+    glider.x += glider.vx * dt;
+    glider.y += glider.vy * dt;
+    const floorY = height(glider.x) + RADIUS;
+    if (glider.y <= floorY) { glider.y = floorY; glider.flying = false; endRun("Crashed"); return; }
+    glider.light -= (t.light_drain_per_second + t.light_drain_growth_per_km * Math.max(glider.x, 0) / 1000) * dt;
+    if (glider.light <= 0) { glider.light = 0; glider.flying = false; endRun("Out of light"); }
+  }
+  function advance(delta) {
+    let remaining = delta;
+    while (glider.flying && remaining > 0) { const dt = Math.min(remaining, MAX_STEP); remaining -= dt; step(dt); }
+    if (glider.flying) {
+      const target = Math.atan2(glider.vy, glider.vx);
+      glider.angle += (target - glider.angle) * (1 - Math.exp(-ROT_SMOOTH * delta));
+    }
+    glider.pop = Math.max(glider.pop - delta / 0.25, 0);
+  }
+  function resetSwoop() { glider.wasHolding = false; glider.swoopTimer = 0; glider.swoopCooldown = 0; glider.overspeed = 0; }
+  function swoopFlash() {
+    glider.pop = 1;
+    const flash = $("flash");
+    if (flash.animate) flash.animate([{ opacity: 0.3 }, { opacity: 0 }], { duration: 350, easing: "ease-out" });
+  }
+
+  // ---- run flow, as in game.gd ----
+  function resetRun() {
+    seed = (Math.random() * 0x7fffffff) | 0;
+    cells.clear();
+    Object.assign(glider, { x: START.x, y: START.y, vx: 0, vy: 0, angle: 0, flying: false, light: 1, pop: 0 });
+    resetSwoop();
+    phase = "ready"; distance = 0; orbCount = 0; canContinue = true;
+    camera.snap();
+    $("results").hidden = true; $("veil").hidden = true; $("prompt").hidden = false;
+  }
+  function launch() {
+    glider.vx = LAUNCH.x; glider.vy = LAUNCH.y; glider.flying = true;
+    phase = "flying"; $("prompt").hidden = true;
+  }
+  function endRun(title) {
+    phase = "ended"; endedAt = performance.now();
+    const isBest = distance > best;
+    if (isBest) { best = Math.round(distance); store.set("driftlight.best", best); }
+    $("results-title").textContent = title;
+    $("results-distance").textContent = Math.round(distance) + " m";
+    $("results-orbs").textContent = orbCount + " orbs collected";
+    $("results-best").textContent = isBest ? "New best run!" : "Best run: " + best + " m";
+    $("continue").hidden = !canContinue;
+    $("results").hidden = false; $("veil").hidden = false;
+  }
+  function continueRun() {
+    if (phase !== "ended" || !canContinue) return;
+    let highest = -Infinity;
+    for (let ahead = 0; ahead <= REVIVE_LOOKAHEAD; ahead += 2) highest = Math.max(highest, height(glider.x + ahead));
+    glider.y = highest + REVIVE_CLEARANCE; glider.angle = 0; glider.light = tuning.continue_light;
+    resetSwoop();
+    glider.vx = LAUNCH.x; glider.vy = LAUNCH.y; glider.flying = true;
+    canContinue = false; phase = "flying";
+    camera.snap();
+    $("results").hidden = true; $("veil").hidden = true;
+  }
+  function press() {
+    if (phase === "ready") launch();
+    else if (phase === "ended" && performance.now() - endedAt >= RESULTS_DELAY_MS) resetRun();
+  }
+
+  // ---- camera ----
+  const camera = {
+    distance: CAM.base, x: 0, y: 0,
+    targetDistance() { const w = Math.min(1, Math.max(0, (glider.vx - CAM.v0) / (CAM.v1 - CAM.v0))); return CAM.base + (CAM.max - CAM.base) * w; },
+    viewHeight() { return 2 * this.distance * Math.tan(CAM.fov * Math.PI / 360); },
+    focus() {
+      const vh = this.viewHeight(), vw = vh * canvas.width / canvas.height;
+      return { x: glider.x + CAM.lead * vw, y: glider.y - CAM.drop * vh };
+    },
+    snap() { this.distance = this.targetDistance(); const f = this.focus(); this.x = f.x; this.y = f.y; },
+    follow(delta) {
+      this.distance += (this.targetDistance() - this.distance) * (1 - Math.exp(-CAM.zoomSmooth * delta));
+      const f = this.focus();
+      this.x = f.x;
+      this.y += (f.y - this.y) * (1 - Math.exp(-CAM.ySmooth * delta));
+    },
+  };
+
+  // ---- drawing ----
+  function draw(now) {
+    const W = canvas.width, H = canvas.height;
+    const scale = H / camera.viewHeight();
+    const sx = (wx) => (wx - camera.x) * scale + W / 2;
+    const sy = (wy) => H / 2 - (wy - camera.y) * scale;
+
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, COLORS.sky); sky.addColorStop(1, COLORS.skyLow);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    const left = camera.x - W / 2 / scale - 2, right = camera.x + W / 2 / scale + 2;
+    const points = [];
+    for (let x = Math.floor(left / 2) * 2; x <= right + 2; x += 2) points.push([sx(x), sy(height(x))]);
+    const ground = (offsetPx, fill) => {
+      ctx.beginPath(); ctx.moveTo(points[0][0], H + 10);
+      for (const p of points) ctx.lineTo(p[0], p[1] + offsetPx);
+      ctx.lineTo(points[points.length - 1][0], H + 10); ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+    };
+    ground(0, COLORS.top);
+    ground(5 * scale, COLORS.face);
+
+    ctx.save();
+    ctx.fillStyle = COLORS.orb; ctx.shadowColor = COLORS.orb; ctx.shadowBlur = 12;
+    for (const orbs of cells.values()) {
+      for (const orb of orbs) {
+        const bob = Math.sin(now * 0.0025 + orb.x * 0.7) * 0.35;
+        ctx.beginPath(); ctx.arc(sx(orb.x), sy(orb.y + bob), 0.6 * scale, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    const size = scale * (1 + 0.7 * glider.pop);
+    ctx.save();
+    ctx.translate(sx(glider.x), sy(glider.y)); ctx.rotate(-glider.angle); ctx.scale(size, size);
+    ctx.globalAlpha = 0.45 + 0.55 * glider.light;
+    ctx.shadowColor = COLORS.glider; ctx.shadowBlur = 6 + 14 * glider.light;
+    ctx.beginPath(); ctx.moveTo(1.1, 0); ctx.lineTo(-1.1, 0.5); ctx.lineTo(-1.1, -0.5); ctx.closePath();
+    ctx.fillStyle = COLORS.glider; ctx.fill();
+    ctx.restore();
+  }
+
+  // ---- loop ----
+  let last = 0;
+  function frame(now) {
+    const delta = Math.min((now - last) / 1000 || 0, 0.25); last = now;
+    advance(delta);
+    if (phase === "flying") { distance = Math.max(glider.x, 0); updateOrbs(); }
+    camera.follow(delta);
+    draw(now);
+    $("dist").textContent = Math.round(distance);
+    $("orbs").textContent = orbCount;
+    $("best").textContent = best;
+    $("light-fill").style.width = (glider.light * 100).toFixed(1) + "%";
+    requestAnimationFrame(frame);
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    if (phase === "ready") camera.snap();
+  }
+
+  // ---- input: touch, mouse and Space ----
+  const pointers = new Set();
+  let keyDown = false;
+  const refreshHold = () => { holding = pointers.size > 0 || keyDown; };
+  canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); pointers.add(e.pointerId); refreshHold(); press(); });
+  const lift = (e) => { pointers.delete(e.pointerId); refreshHold(); };
+  window.addEventListener("pointerup", lift);
+  window.addEventListener("pointercancel", lift);
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  window.addEventListener("keydown", (e) => {
+    if (e.code !== "Space" || e.repeat || e.target.closest("#sheet, button")) return;
+    e.preventDefault(); keyDown = true; refreshHold(); press();
+  });
+  window.addEventListener("keyup", (e) => { if (e.code === "Space") { keyDown = false; refreshHold(); } });
+  const dropHold = () => { pointers.clear(); keyDown = false; refreshHold(); };
+  window.addEventListener("blur", dropHold);
+  document.addEventListener("visibilitychange", dropHold);
+  $("continue").addEventListener("click", continueRun);
+
+  // ---- tuning sheet ----
+  const outputs = {};
+  function showValue(key) {
+    const out = outputs[key];
+    out.textContent = (+tuning[key]).toFixed(3).replace(/\.?0+$/, "");
+    out.classList.toggle("changed", tuning[key] !== PROJECT[key]);
+  }
+  for (const [key, label, min, max, stepSize] of SLIDERS) {
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = '<label for="t-' + key + '">' + label + '</label><output id="o-' + key + '" for="t-' + key + '"></output>' +
+      '<input id="t-' + key + '" type="range" min="' + min + '" max="' + max + '" step="' + stepSize + '">';
+    $("rows").appendChild(row);
+    const input = row.querySelector("input");
+    outputs[key] = row.querySelector("output");
+    input.value = tuning[key];
+    input.addEventListener("input", () => { tuning[key] = +input.value; showValue(key); store.set("driftlight.tuning", tuning); });
+    showValue(key);
+  }
+  $("reset").addEventListener("click", () => {
+    Object.assign(tuning, PROJECT); store.set("driftlight.tuning", tuning);
+    for (const [key] of SLIDERS) { $("t-" + key).value = tuning[key]; showValue(key); }
+  });
+  $("tune-toggle").addEventListener("click", () => {
+    const sheet = $("sheet"); sheet.hidden = !sheet.hidden;
+    $("tune-toggle").setAttribute("aria-expanded", String(!sheet.hidden));
+    $("tune-toggle").textContent = sheet.hidden ? "Tune" : "Close";
+  });
+
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  resetRun();
+  requestAnimationFrame(frame);
+})();
+</script>

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/cosmetic_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "starlight"
+display_name = "White Heat"
+kind = 1
+price = 900
+color = Color(1, 1, 0.85, 1)
+dot_size = 0.5
+amount = 90
+lifetime = 2.2

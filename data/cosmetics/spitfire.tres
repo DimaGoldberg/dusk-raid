@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/cosmetic_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "spitfire"
+display_name = "Spitfire"
+kind = 0
+price = 300
+color = Color(0.4, 0.6, 1, 1)
+shape = 5
+ship_model = "spitfire"
+ship_paint = "blue"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/cosmetic_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "sparks"
+display_name = "Afterburner"
+kind = 1
+price = 0
+color = Color(1, 0.8, 0.45, 0.8)
+dot_size = 0.7
+amount = 40
+lifetime = 0.9

@@ -1,0 +1,10 @@
+Models and textures in this folder come from the "3TD Tropical Environment Pack v2.0"
+by Ron Kapaun / 3TD Studios (3tdstudios.com).
+
+License: Creative Commons Zero (CC0), released by the author as public domain.
+Source: https://opengameart.org/content/3td-tropical-environment-pack-v20
+Credit is not required; the author asks, as a courtesy, to credit Ron Kapaun / 3TD Studios.
+
+Changes for this game: a selection of the models was copied, their texture names
+were pointed at files beside each model, and the textures were shrunk to 512 pixels
+and converted from DDS to PNG/JPG.

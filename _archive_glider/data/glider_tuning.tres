@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="GliderTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/glider_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+launch_velocity = Vector2(14, 3)
+min_forward_speed = 7.0
+max_forward_speed = 32.0
+gravity = 12.0
+vertical_drag = 2.0
+dive_accel = 20.0
+dive_speed_gain = 18.0
+dive_lift_factor = 0.15
+lift_per_speed = 1.0
+glide_drag = 0.15
+climb_cost = 0.4
+collision_radius = 0.5
+rotation_smoothing = 10.0
+swoop_max_clearance = 6.0
+swoop_min_speed = 18.0
+swoop_min_slope = 0.2
+swoop_window = 0.35
+swoop_boost = 8.0
+swoop_lift = 4.0
+swoop_overspeed_decay = 4.0
+swoop_cooldown = 1.0
+light_drain_per_second = 0.04
+light_drain_growth_per_km = 0.015
+orb_light = 0.06
+continue_light = 0.6

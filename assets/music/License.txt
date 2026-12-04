@@ -1,0 +1,8 @@
+mysterywave.ogg
+
+"80s Mysterywave music" (full track) by DesertDev.
+Source: https://opengameart.org/node/188945
+License: Creative Commons Zero (CC0), http://creativecommons.org/publicdomain/zero/1.0/
+Credit is not required. Converted from MP3 to Ogg Vorbis for the game, with the
+five seconds of silence at the end removed and a two-second fade-out added so
+it can repeat.

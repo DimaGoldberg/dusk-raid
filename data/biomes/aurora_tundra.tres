@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="BiomeDef" format=3 uid="uid://c5m7qcd7f2rpp"]
+
+[ext_resource type="Script" uid="uid://ckh6lahuqccxt" path="res://data/biome_def.gd" id="1"]
+
+[sub_resource type="Gradient" id="fog"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.8, 0.86, 0.95, 1, 0.45, 0.55, 0.75, 1, 0.14, 0.22, 0.4, 1, 0.12, 0.26, 0.38, 1)
+
+[sub_resource type="Gradient" id="ground_face"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.3, 0.36, 0.5, 1, 0.18, 0.22, 0.38, 1, 0.06, 0.08, 0.18, 1, 0.05, 0.1, 0.18, 1)
+
+[sub_resource type="Gradient" id="ground_top"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.88, 0.92, 0.98, 1, 0.6, 0.68, 0.85, 1, 0.3, 0.38, 0.58, 1, 0.28, 0.45, 0.58, 1)
+
+[sub_resource type="Gradient" id="rim"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.8, 0.9, 1, 1, 0.5, 0.8, 1, 1, 0.4, 1, 0.85, 1)
+
+[sub_resource type="Gradient" id="silhouette"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.42, 0.5, 0.68, 1, 0.2, 0.26, 0.46, 1, 0.05, 0.08, 0.2, 1, 0.04, 0.1, 0.2, 1)
+
+[sub_resource type="Gradient" id="sky_horizon"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.75, 0.82, 0.92, 1, 0.4, 0.5, 0.72, 1, 0.12, 0.22, 0.4, 1, 0.1, 0.25, 0.36, 1)
+
+[sub_resource type="Gradient" id="sky_top"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.2, 0.3, 0.5, 1, 0.08, 0.12, 0.3, 1, 0.03, 0.05, 0.16, 1, 0.02, 0.05, 0.14, 1)
+
+[resource]
+script = ExtResource("1")
+id = "aurora_tundra"
+display_name = "Aurora Tundra"
+scene_3d = true
+price = 600
+snow = 0.9
+scenery = 0.7
+tree_share = 0.85
+amplitude = 10.0
+frequency = 0.0045
+octaves = 2
+cycle_length = 2400.0
+sky_top = SubResource("sky_top")
+sky_horizon = SubResource("sky_horizon")
+fog = SubResource("fog")
+ground_top = SubResource("ground_top")
+ground_face = SubResource("ground_face")
+rim = SubResource("rim")
+silhouette = SubResource("silhouette")
+stars_range = Vector2(0.1, 0.4)
+aurora_range = Vector2(0.3, 0.7)
+aurora_color = Color(0.35, 1, 0.75, 1)
+firefly_color = Color(0.7, 0.95, 1, 1)
+dust_color = Color(1, 1, 1, 0.3)
+weather = 2
+spire_chance = 0.18
+gust_chance = 0.3
+dark_cloud_chance = 0.1

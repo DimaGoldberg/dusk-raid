@@ -1,0 +1,4 @@
+BA-2 (Blast All Bot Mark 2) by Quandtum
+Licence: CC0 (public domain), as stated in readme.txt from the original pack.
+Source: Quandtum_BA-2_v1_1 (3D preview http://p3d.in/i67jh).
+Converted from the .blend to OBJ for this game; textures reduced in size.

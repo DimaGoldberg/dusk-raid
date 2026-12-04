@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/cosmetic_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "zenith"
+display_name = "Zenith"
+kind = 0
+price = 1200
+color = Color(0.5, 0.7, 1, 1)
+shape = 5
+ship_model = "zenith"
+ship_paint = "blue"

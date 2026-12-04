@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/game/orb.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/orb_pulse.gdshader" id="2"]
+
+[sub_resource type="SphereMesh" id="orb_mesh"]
+radius = 0.6
+height = 1.2
+radial_segments = 16
+rings = 8
+
+[sub_resource type="ShaderMaterial" id="orb_material"]
+shader = ExtResource("2")
+
+[node name="Orb" type="MeshInstance3D"]
+mesh = SubResource("orb_mesh")
+surface_material_override/0 = SubResource("orb_material")
+script = ExtResource("1")

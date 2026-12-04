@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BiomeDef" format=3]
+
+[ext_resource type="Script" uid="uid://ckh6lahuqccxt" path="res://data/biome_def.gd" id="1"]
+
+[sub_resource type="Gradient" id="fog"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.95, 0.6, 0.45, 1, 0.55, 0.35, 0.5, 1, 0.1, 0.12, 0.26, 1, 0.08, 0.16, 0.24, 1)
+
+[sub_resource type="Gradient" id="ground_face"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.16, 0.1, 0.12, 1, 0.1, 0.08, 0.13, 1, 0.03, 0.04, 0.08, 1, 0.03, 0.04, 0.08, 1)
+
+[sub_resource type="Gradient" id="ground_top"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.42, 0.4, 0.22, 1, 0.28, 0.3, 0.26, 1, 0.1, 0.14, 0.18, 1, 0.09, 0.16, 0.18, 1)
+
+[sub_resource type="Gradient" id="rim"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(1, 0.7, 0.4, 1, 0.9, 0.5, 0.55, 1, 0.35, 0.45, 0.8, 1, 0.3, 0.9, 0.7, 1)
+
+[sub_resource type="Gradient" id="silhouette"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.3, 0.14, 0.22, 1, 0.16, 0.1, 0.22, 1, 0.03, 0.04, 0.1, 1, 0.03, 0.06, 0.1, 1)
+
+[sub_resource type="Gradient" id="sky_horizon"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(1, 0.55, 0.3, 1, 0.75, 0.35, 0.42, 1, 0.12, 0.14, 0.3, 1, 0.08, 0.18, 0.25, 1)
+
+[sub_resource type="Gradient" id="sky_top"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.36, 0.25, 0.45, 1, 0.2, 0.16, 0.38, 1, 0.04, 0.05, 0.14, 1, 0.03, 0.06, 0.13, 1)
+
+[resource]
+script = ExtResource("1")
+id = "palm_coast"
+display_name = "Palm Coast"
+scene_3d = true
+sky_top = SubResource("sky_top")
+sky_horizon = SubResource("sky_horizon")
+fog = SubResource("fog")
+ground_top = SubResource("ground_top")
+ground_face = SubResource("ground_face")
+rim = SubResource("rim")
+silhouette = SubResource("silhouette")
+spire_chance = 0.22
+gust_chance = 0.18
+dark_cloud_chance = 0.14
